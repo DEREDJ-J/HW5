@@ -1,73 +1,30 @@
-# React + TypeScript + Vite
+# Домашнее задание №5: Хуки и Формы
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+## Ответы на вопросы для самопроверки (Задание 2.4)
 
-Currently, two official plugins are available:
+### 1. Чем useCallback отличается от useMemo? Когда использовать каждый?
+*   **useMemo** возвращает *результат* выполнения функции (вычисленное значение). Используется для тяжелых вычислений, чтобы не пересчитывать их при каждом рендере.
+*   **useCallback** возвращает саму *функцию* (мемоизированную ссылку на неё). Используется для передачи функций в дочерние компоненты, оптимизированные через `React.memo`, чтобы предотвратить их лишние рендеры.
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+### 2. Почему React.memo не помогает, если колбэк передаётся без useCallback?
+`React.memo` делает поверхностное сравнение пропсов. В JavaScript функции — это объекты. Если функция создается внутри родительского компонента без `useCallback`, то при каждом рендере родителя создается *новая* ссылка на функцию. `React.memo` видит новую ссылку, считает, что пропсы изменились, и запускает ре-рендер дочернего компонента.
 
-## React Compiler
+### 3. Когда стоит использовать useReducer вместо useState?
+`useReducer` стоит использовать, когда:
+1. Логика состояния сложная и включает несколько под-значений (объекты).
+2. Следующее состояние зависит от предыдущего.
+3. Одно действие (action) должно обновить сразу несколько частей состояния.
+Признак: если у вас много `useState`, которые обновляются одновременно, или логика обновлений разрослась — пора переходить на `useReducer`.
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+### 4. Что такое useRef и почему изменение .current не вызывает ре-рендер?
+`useRef` — это хук, который возвращает изменяемый объект-контейнер, сохраняющийся на протяжении всей жизни компонента. Изменение `.current` не вызывает ре-рендер, потому что это просто свойство объекта. React следит за изменениями *состояния* (state) и *пропсов*, но не за мутациями объектов внутри `ref`. Это полезно для доступа к DOM-элементам или хранения данных, которые не должны влиять на UI.
 
-## Expanding the ESLint configuration
+### 5. Зачем useContext нужен провайдер (Provider)? Что произойдёт, если использовать useContext вне провайдера?
+Провайдер определяет «область видимости» данных и позволяет передавать их всем дочерним компонентам на любую глубину. Если вызвать `useContext` вне `Provider`, хук вернет **значение по умолчанию**, которое было передано при создании контекста (`createContext(defaultValue)`).
 
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
+### 6. В чём разница между controlled и uncontrolled инпутом? Как React Hook Form использует uncontrolled подход?
+*   **Controlled**: значение инпута хранится в `state` React и обновляется через `onChange`. Каждое нажатие клавиши вызывает ре-рендер.
+*   **Uncontrolled**: значение хранится в самом DOM-элементе. React Hook Form использует этот подход через `ref` (регистрация полей через `register`). Это позволяет избежать ре-рендеров всей формы при вводе текста, что значительно повышает производительность на больших формах.
 
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
-
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-```
-
-You can also install [eslint-plugin-react-x](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-dom) for React-specific lint rules:
-
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
-
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-```
+### 7. Почему zodResolver — это не валидация на сервере? Где ещё нужно валидировать данные?
+`zodResolver` работает на стороне клиента (в браузере). Это нужно для UX (быстрая обратная связь пользователю). Однако клиентскую валидацию можно обойти (через консоль или Postman). Поэтому данные **обязательно** нужно валидировать на **бэкенде (сервере)** перед сохранением в базу данных.
