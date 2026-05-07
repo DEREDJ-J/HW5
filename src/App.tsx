@@ -6,11 +6,13 @@ import UseRefFocus from "./tasks/UseRefFocus";
 import UseReducerTodo from "./tasks/UseReducerTodo";
 import ReactMemoOptimization from "./tasks/ReactMemoOptimization";
 import BonusHookApp from "./tasks/BonusHookApp";
+import HookFormZod from "./tasks/HookFormZod";
+import FormikForm from "./tasks/FormikForm";
 
 function App() {
   return (
     <div className="App" style={{ padding: '20px', maxWidth: '800px', margin: '0 auto' }}>
-      <h1>Домашнее задание №5: React Hooks</h1>
+      <h1>Домашнее задание №5: React Hooks & Forms</h1>
 
       <section style={{ marginBottom: '40px' }}>
         <UseContextTheme />
@@ -38,6 +40,14 @@ function App() {
 
       <section style={{ marginBottom: '40px' }}>
         <BonusHookApp />
+      </section>
+
+      <section style={{ marginBottom: '40px' }}>
+        <HookFormZod />
+      </section>
+
+      <section style={{ marginBottom: '40px' }}>
+        <FormikForm />
       </section>
     </div>
   );
